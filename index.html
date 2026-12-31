@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy New Year!</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; font-family: "Segoe UI", Roboto, Arial, sans-serif; color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 24px; overflow-x: hidden;
+    background: linear-gradient(-45deg, #ff006e, #fb5607, #ffbe0b, #3a86ff, #8338ec, #06d6a0);
+    background-size: 400% 400%; animation: bgShift 12s ease infinite;
+  }
+  @keyframes bgShift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+  h1 {
+    font-size: clamp(2.6rem, 9vw, 6rem); font-weight: 900; letter-spacing: 2px;
+    text-shadow: 0 4px 20px rgba(0,0,0,.35); animation: pulse 2.5s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+  .message {
+    max-width: 640px; margin: 14px auto 30px; font-size: clamp(1rem, 3.2vw, 1.25rem);
+    line-height: 1.6; text-shadow: 0 2px 8px rgba(0,0,0,.3);
+  }
+
+  /* ---------- Gift box ---------- */
+  .gift { position: relative; width: 200px; height: 200px; cursor: pointer; animation: wiggle 2s ease-in-out infinite; -webkit-tap-highlight-color: transparent; }
+  @keyframes wiggle { 0%,80%,100%{transform:rotate(0)} 85%{transform:rotate(-6deg)} 90%{transform:rotate(6deg)} 95%{transform:rotate(-3deg)} }
+  .box {
+    position: absolute; bottom: 0; left: 15px; width: 170px; height: 130px;
+    background: #e63946; border-radius: 8px; box-shadow: 0 12px 25px rgba(0,0,0,.3);
+  }
+  .lid {
+    position: absolute; top: 40px; left: 5px; width: 190px; height: 40px;
+    background: #d62839; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,.25);
+    transition: transform .9s cubic-bezier(.5,-0.5,.5,1.5), opacity .9s;
+    z-index: 2;
+  }
+  .ribbon-v { position: absolute; left: 50%; transform: translateX(-50%); width: 28px; height: 100%; background: #ffd60a; }
+  .bow { position: absolute; top: -34px; left: 50%; transform: translateX(-50%); width: 80px; height: 40px; }
+  .bow::before, .bow::after {
+    content: ""; position: absolute; top: 4px; width: 38px; height: 32px;
+    border: 8px solid #ffd60a; border-radius: 50% 50% 0 50%;
+  }
+  .bow::before { left: 0; transform: rotate(-30deg); }
+  .bow::after { right: 0; transform: rotate(30deg) scaleX(-1); }
+  .tap { margin-top: 18px; font-size: 1.2rem; font-weight: 700; animation: blink 1.4s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  .gift.open { animation: none; }
+  .gift.open .lid { transform: translateY(-160px) rotate(-35deg); opacity: 0; }
+  .gift.open .box { animation: sink .8s .5s forwards; }
+  @keyframes sink { to { transform: scale(.2); opacity: 0; } }
+  .hidden { display: none !important; }
+
+  /* ---------- Reveal ---------- */
+  .reveal { width: 100%; max-width: 520px; opacity: 0; transform: scale(.6); transition: opacity 1s, transform 1s cubic-bezier(.2,1.4,.4,1); }
+  .reveal.show { opacity: 1; transform: scale(1); }
+  #photo {
+    width: 100%; max-height: 70vh; object-fit: contain; border-radius: 18px;
+    border: 4px solid rgba(255,255,255,.8); animation: glow 2s ease-in-out infinite;
+  }
+  @keyframes glow { 0%,100%{box-shadow:0 0 15px rgba(255,255,255,.4)} 50%{box-shadow:0 0 40px rgba(255,255,255,.95)} }
+  .controls { margin-top: 14px; }
+  .controls button {
+    border: none; cursor: pointer; padding: 10px 22px; border-radius: 999px;
+    background: #fff; color: #8338ec; font-weight: 700; font-size: 1rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,.2);
+  }
+
+  .confetti { position: fixed; top: -10px; width: 10px; height: 14px; opacity: .9; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+</style>
+</head>
+<body>
+  <h1>Happy New Year!</h1>
+  <p class="message">
+    As the old year closes and a new one begins, I'm wishing you a heart full of joy,
+    days full of laughter, and dreams that come true. Thank you for every moment we've shared.
+    Here's to love, health, and happiness in the year ahead. ❤️
+  </p>
+
+  <div id="giftWrap">
+    <div class="gift" id="gift" role="button" aria-label="Tap to open your gift">
+      <div class="lid"><div class="ribbon-v"></div><div class="bow"></div></div>
+      <div class="box"><div class="ribbon-v"></div></div>
+    </div>
+    <div class="tap">🎁 Tap to open</div>
+  </div>
+
+  <div class="reveal hidden" id="reveal">
+    <img id="photo" src="photo.jpg" alt="A special New Year photo">
+    <div class="controls"><button id="toggle">⏸ Pause</button></div>
+  </div>
+
+  <audio id="song" src="song.mp3" preload="auto" loop></audio>
+
+<script>
+  const gift = document.getElementById('gift');
+  const giftWrap = document.getElementById('giftWrap');
+  const reveal = document.getElementById('reveal');
+  const song = document.getElementById('song');
+  const toggle = document.getElementById('toggle');
+  const photo = document.getElementById('photo');
+  let opened = false;
+
+  gift.addEventListener('click', () => {
+    if (opened) return;
+    opened = true;
+    gift.classList.add('open');
+    song.play().catch(() => {});          // tap counts as permission to play sound
+    burst();
+    setTimeout(() => {
+      giftWrap.classList.add('hidden');
+      reveal.classList.remove('hidden');
+      requestAnimationFrame(() => reveal.classList.add('show'));
+    }, 1200);
+  });
+
+  toggle.addEventListener('click', () => {
+    if (song.paused) song.play(); else song.pause();
+  });
+  song.addEventListener('play',  () => { toggle.textContent = '⏸ Pause'; photo.style.animationPlayState = 'running'; });
+  song.addEventListener('pause', () => { toggle.textContent = '▶ Play';  photo.style.animationPlayState = 'paused'; });
+
+  // Confetti
+  const colors = ['#ff006e','#ffbe0b','#3a86ff','#06d6a0','#ffffff','#fb5607'];
+  function confetti() {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDuration = 3 + Math.random() * 3 + 's';
+    c.style.borderRadius = Math.random() > .5 ? '50%' : '2px';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 6500);
+  }
+  function burst() { for (let i = 0; i < 120; i++) setTimeout(confetti, i * 20); }
+  setInterval(confetti, 350);
+</script>
+</body>
+</html>
